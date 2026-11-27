@@ -1,47 +1,103 @@
-# Django_HMS
-This is a Django Hotel Management System
+# Django Hotel Management System
 
-##Steps to get started with the software
- 1. Clone the repo or download code in zip file
- 2. Open the folder in a code editor like VSCode, it will look like this - 
-         ![Configuring virtual environment](https://github.com/Darshan4114/Django_HMS/blob/main/readme_images/django_hms_open_in_vscode.png)
-    - TIP: Create a virtual environment
-      > *Run these commands in the Django_HMS folder through the vscode terminal/ command prompt/ powershell* 
-         ![Configuring virtual environment](https://github.com/Darshan4114/Django_HMS/blob/main/readme_images/django_hms_config_commands.png)
+A server-rendered hotel booking and management application built with Django. It provides room and room-category administration, date-based availability and booking flows, user accounts, and a room REST API.
 
- 3. Run `pip install -r requirements.txt` to install all the libraries from "requirements.txt". You can see the last command in the image above :point_up_2:
- 4. After the `pip install -r requirements.txt` is done it will look something like this-
-         ![Configuring virtual environment](https://github.com/Darshan4114/Django_HMS/blob/main/readme_images/django_hms_pip_install_done.png)
-         
- 5. Create a .env file in your "HMS" folder.
-         ![Configuring virtual environment](https://github.com/Darshan4114/Django_HMS/blob/main/readme_images/django_hms_create_dotenv_file.png)   
-  *Now since we are using environment variables from the beginning here, so that the application remains flexible and you can deploy easily without much HARD code to change
- 
-6. Make migrations and migrate.
-   *Run these commands*
-   ```python
-   python manage.py makemigrations
+## Capabilities
+
+- Manage rooms and room categories through Django's administration site.
+- Collect check-in, check-out, and room-category preferences and calculate a booking charge.
+- Track bookings and their payment status; staff can view all bookings while other users see their own booking list.
+- Support email-based accounts through django-allauth and a custom email-address user model.
+- Expose rooms through Django REST Framework at `/rooms/`.
+- Provide a Stripe Checkout payment flow and a SendGrid booking-email integration.
+
+## Project structure
+
+- `HMS/` — Django project settings and root URL configuration.
+- `hotel/` — room, category, booking, and guest models; booking views, forms, templates, and API.
+- `users/` — custom user and profile models.
+- `templates/`, `static/` — server-rendered pages and frontend assets.
+- `requirements.txt` — pinned Python dependencies.
+
+The application uses SQLite when `DEBUG=True`. With `DEBUG=False`, database configuration is read from `DATABASE_URL`. The repository includes database migrations.
+
+## Getting started
+
+Use a Python version compatible with the pinned dependencies (including Django 3.0.8).
+
+1. Clone the repository and enter its directory:
+
+   ```bash
+   git clone https://github.com/michalfrackowiak/Django_HMS.git
+   cd Django_HMS
+   ```
+
+2. Create and activate a virtual environment:
+
+   ```bash
+   python -m venv .venv
+   # macOS/Linux
+   source .venv/bin/activate
+   # Windows PowerShell
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+4. Set the required development environment variables. `SECRET_KEY` is required; set `DEBUG=True` to use the local SQLite database. For example:
+
+   ```bash
+   # macOS/Linux
+   export SECRET_KEY="replace-with-a-local-secret"
+   export DEBUG=True
+   ```
+
+   In Windows PowerShell:
+
+   ```powershell
+   $env:SECRET_KEY = "replace-with-a-local-secret"
+   $env:DEBUG = "True"
+   ```
+
+5. Apply migrations, create an administrator, and start the development server:
+
+   ```bash
    python manage.py migrate
-   ```
-   Result will look like - 
-         ![Configuring virtual environment](https://github.com/Darshan4114/Django_HMS/blob/main/readme_images/django_hms_create_dotenv_file.png) 
-7. Now run either one of the following commands to start the development server.
-   ```python
+   python manage.py createsuperuser
    python manage.py runserver
-   django r
    ```
 
-> Now you should have the server running on - http://127.0.0.1:8000/
+   The site is available at <http://127.0.0.1:8000/>. Sign in to the administration site at <http://127.0.0.1:8000/admin/> and create room categories and rooms before trying the booking flow.
 
-## Create super user and create Rooms
-1. Now you need to create a superuser to access the admin panel. Run one of the following commands - 
-    ```python
-    python manage.py createsuperuser
-    django csu
-    ```
-2. Open admin panel: http://127.0.0.1:8000/admin
-3. Create Room Categories and Rooms
-4. Start using the app! You can use the Stripe features by creating a stripe account and putting in the client id and secret environment variables.
-5. Cheers! Thats all there is to it
+## Main routes
 
-**Thanks for using my repository, if you find any bugs, you can raise an issue. If you would like to help me make it better, I will very much appreciate your PR. Thank you :)**
+| Path | Purpose |
+| --- | --- |
+| `/` | Booking search form |
+| `/booking_list/` | Current user's bookings, or all bookings for staff |
+| `/room/<category>` | Room-category details and availability |
+| `/checkout/` | Checkout flow |
+| `/accounts/` | django-allauth account pages |
+| `/admin/` | Django administration |
+| `/rooms/` | Django REST Framework room endpoint |
+
+## Configuration and operational notes
+
+- When running with `DEBUG=False`, provide a valid `DATABASE_URL` and configure `ALLOWED_HOSTS` and other production security settings before deployment.
+- The booking email integration reads the SendGrid API key from `SG_KEY`.
+- The Stripe integration currently has a test key embedded in `hotel/views.py` rather than reading it from environment configuration. Replace and rotate that key, and review the payment configuration, before using checkout beyond local development. Do not use the current setup for live payments.
+- The repository's dependency pins are from an older Django release; plan a compatibility and security upgrade before deploying publicly.
+
+## Tests
+
+Run the Django test runner with:
+
+```bash
+python manage.py test
+```
+
+The checked-in `hotel/tests.py` currently contains no test cases.
